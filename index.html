@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>青甘大環線記帳本</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green-dark: #0F6E56;
+    --green-mid: #1D9E75;
+    --green-light: #5DCAA5;
+    --green-pale: #E1F5EE;
+    --blue-mid: #378ADD;
+    --blue-pale: #E6F1FB;
+    --coral-mid: #D85A30;
+    --coral-pale: #FAECE7;
+    --amber-mid: #BA7517;
+    --amber-pale: #FAEEDA;
+    --pink-mid: #993556;
+    --pink-pale: #FBEAF0;
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F1EFE8;
+    --border: rgba(0,0,0,0.1);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text2: #5F5E5A;
+    --text3: #888780;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1A1A18;
+      --surface: #252523;
+      --surface2: #2C2C2A;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+      --text: #F1EFE8;
+      --text2: #B4B2A9;
+      --text3: #888780;
+      --green-pale: #04342C;
+      --blue-pale: #042C53;
+      --coral-pale: #4A1B0C;
+      --amber-pale: #412402;
+      --pink-pale: #4B1528;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* ── Header ── */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    border-radius: var(--radius);
+    background: var(--green-mid);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px; flex-shrink: 0;
+  }
+  .logo-text { font-size: 16px; font-weight: 600; color: var(--text); }
+  .logo-sub { font-size: 12px; color: var(--text2); }
+  .header-meta { text-align: right; font-size: 12px; color: var(--text2); }
+
+  /* ── Tabs ── */
+  .tabs {
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 20px;
+    gap: 4px;
+  }
+  .tab {
+    padding: 10px 14px;
+    border: none; background: transparent;
+    font-size: 13px; color: var(--text2);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    display: flex; align-items: center; gap: 5px;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .tab.active { color: var(--green-mid); border-bottom-color: var(--green-mid); font-weight: 500; }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* ── Layout ── */
+  .content { max-width: 720px; margin: 0 auto; padding: 20px 20px 80px; }
+
+  /* ── Summary metrics ── */
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .metric {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .metric-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; display: flex; align-items: center; gap: 4px; }
+  .metric-value { font-size: 22px; font-weight: 600; color: var(--text); }
+  .metric-value.accent { color: var(--green-mid); }
+
+  /* ── Add button ── */
+  .add-btn {
+    display: flex; align-items: center; gap: 7px;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: var(--radius-lg);
+    border: 1.5px dashed var(--border2);
+    background: transparent;
+    font-size: 14px; color: var(--text2);
+    cursor: pointer;
+    margin-bottom: 16px;
+    transition: background 0.15s, color 0.15s;
+    justify-content: center;
+  }
+  .add-btn:hover { background: var(--green-pale); color: var(--green-dark); border-color: var(--green-light); }
+
+  /* ── Form card ── */
+  .form-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .form-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .form-grid.full { grid-template-columns: 1fr; }
+  @media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 5px; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    padding: 8px 11px;
+    font-size: 14px;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    outline: none;
+    border-color: var(--green-mid);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  .form-group textarea { resize: vertical; min-height: 56px; }
+
+  /* ── Split options ── */
+  .split-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .split-opt {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 13px; color: var(--text);
+    cursor: pointer;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    transition: all 0.15s;
+  }
+  .split-opt input[type="radio"] { accent-color: var(--green-mid); }
+  .split-opt:has(input:checked) { background: var(--green-pale); border-color: var(--green-light); color: var(--green-dark); }
+
+  /* ── Family picker chips ── */
+  .chip-group { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip.selected { background: var(--green-pale); border-color: var(--green-light); color: var(--green-dark); font-weight: 500; }
+
+  /* ── Form actions ── */
+  .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  .btn-secondary {
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-secondary:hover { background: var(--surface2); }
+  .btn-primary {
+    padding: 8px 18px;
+    border-radius: var(--radius);
+    border: none;
+    background: var(--green-mid);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--green-dark); }
+  .btn-danger {
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: none;
+    background: #A32D2D;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ── Expense list ── */
+  .expense-list { display: flex; flex-direction: column; gap: 8px; }
+  .expense-item {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.15s;
+  }
+  .expense-item:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+  .exp-icon {
+    width: 40px; height: 40px;
+    border-radius: var(--radius);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+  }
+  .exp-main { flex: 1; min-width: 0; }
+  .exp-title { font-size: 14px; font-weight: 500; color: var(--text); }
+  .exp-meta { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .exp-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .exp-tag {
+    font-size: 11px; padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--green-pale); color: var(--green-dark);
+  }
+  .exp-split { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .exp-right { text-align: right; flex-shrink: 0; }
+  .exp-amount { font-size: 16px; font-weight: 600; color: var(--text); }
+  .exp-per { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .exp-del {
+    margin-top: 6px; font-size: 12px; color: var(--text3);
+    cursor: pointer; border: none; background: none; padding: 2px 4px;
+    border-radius: 4px; display: flex; align-items: center; gap: 3px;
+  }
+  .exp-del:hover { color: #A32D2D; background: #FCEBEB; }
+
+  /* ── Filter bar ── */
+  .filter-bar {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .filter-bar select {
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--text2);
+  }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 10px; color: var(--text3); }
+
+  /* ── Family breakdown ── */
+  .family-cards { display: flex; flex-direction: column; gap: 10px; }
+  .family-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .family-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .family-name-row { display: flex; align-items: center; gap: 10px; }
+  .family-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .family-label { font-size: 15px; font-weight: 500; color: var(--text); }
+  .family-members { font-size: 12px; color: var(--text2); }
+  .family-amount { font-size: 20px; font-weight: 600; }
+  .family-bar-wrap { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+  .family-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .family-info { font-size: 12px; color: var(--text2); display: flex; gap: 12px; }
+  .family-detail { margin-top: 12px; border-top: 0.5px solid var(--border); padding-top: 10px; }
+  .family-detail-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); padding: 3px 0; }
+  .family-detail-row span:last-child { font-weight: 500; color: var(--text); }
+
+  /* ── Summary total card ── */
+  .total-summary {
+    background: var(--green-pale);
+    border: 0.5px solid var(--green-light);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .total-summary-label { font-size: 13px; color: var(--green-dark); }
+  .total-summary-value { font-size: 24px; font-weight: 700; color: var(--green-dark); }
+
+  /* ── Settings ── */
+  .settings-section { margin-bottom: 24px; }
+  .settings-section-title { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px; }
+  .settings-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .settings-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 0.5px solid var(--border);
+    gap: 12px;
+  }
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row-label { font-size: 14px; color: var(--text); }
+  .settings-row-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .settings-row input[type="number"],
+  .settings-row input[type="date"] {
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    font-family: inherit;
+    width: auto;
+  }
+  .family-edit-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .family-edit-row:last-child { border-bottom: none; }
+  .family-edit-input {
+    flex: 1;
+    padding: 7px 10px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .family-edit-input:focus { outline: none; border-color: var(--green-mid); box-shadow: 0 0 0 3px rgba(29,158,117,0.12); }
+  .member-count-input {
+    width: 60px;
+    padding: 6px 8px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+    text-align: center;
+    font-family: inherit;
+  }
+  .member-count-input:focus { outline: none; border-color: var(--green-mid); }
+
+  /* ── Export button ── */
+  .export-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+    border: 0.5px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .export-btn:hover { background: var(--surface2); }
+
+  .hidden { display: none !important; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #1A1A18; color: #F1EFE8;
+    padding: 10px 18px; border-radius: 20px;
+    font-size: 13px; z-index: 999;
+    opacity: 0; transition: opacity 0.2s;
+    pointer-events: none; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div style="max-width:720px;margin:0 auto">
+    <div class="header-inner">
+      <div class="logo">
+        <div class="logo-icon"><i class="ti ti-mountain"></i></div>
+        <div>
+          <div class="logo-text">青甘大環線記帳本</div>
+          <div class="logo-sub" id="header-sub">11人 · 5個家庭</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div id="header-date">青海 · 甘肅 · 敦煌</div>
+        <button class="export-btn" style="margin-top:4px" onclick="exportCSV()">
+          <i class="ti ti-download"></i> 匯出CSV
+        </button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('expenses')"><i class="ti ti-receipt"></i> 支出記錄</button>
+      <button class="tab" onclick="switchTab('families')"><i class="ti ti-users"></i> 各家費用</button>
+      <button class="tab" onclick="switchTab('settings')"><i class="ti ti-settings"></i> 設定</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 支出記錄 Tab ── -->
+<div id="tab-expenses" class="content">
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-cash" style="font-size:14px"></i> 總支出</div>
+      <div class="metric-value" id="m-total">¥0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-list" style="font-size:14px"></i> 筆數</div>
+      <div class="metric-value" id="m-count">0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-user" style="font-size:14px"></i> 每人平均</div>
+      <div class="metric-value accent" id="m-perperson">¥0</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label"><i class="ti ti-home" style="font-size:14px"></i> 每家平均</div>
+      <div class="metric-value accent" id="m-perfamily">¥0</div>
+    </div>
+  </div>
+
+  <button class="add-btn" onclick="openForm()">
+    <i class="ti ti-plus" style="font-size:18px"></i> 新增一筆支出
+  </button>
+
+  <div id="expense-form" class="form-card hidden">
+    <div class="form-title"><i class="ti ti-pencil"></i> 記錄支出</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>項目名稱 *</label>
+        <input type="text" id="f-name" placeholder="例：青海湖門票">
+      </div>
+      <div class="form-group">
+        <label>金額（人民幣 ¥）*</label>
+        <input type="number" id="f-amount" placeholder="0" min="0" step="0.01">
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>類別</label>
+        <select id="f-cat">
+          <option value="🍜 餐飲">🍜 餐飲</option>
+          <option value="🏨 住宿">🏨 住宿</option>
+          <option value="🚌 交通">🚌 交通</option>
+          <option value="🎟 門票">🎟 門票</option>
+          <option value="🛍 購物">🛍 購物</option>
+          <option value="🏥 醫療">🏥 醫療</option>
+          <option value="📦 其他">📦 其他</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>日期</label>
+        <input type="date" id="f-date">
+      </div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group">
+        <label>分攤方式</label>
+        <div class="split-options">
+          <label class="split-opt">
+            <input type="radio" name="split" value="all" checked onchange="updateSplit()"> 全體均攤（11人）
+          </label>
+          <label class="split-opt">
+            <input type="radio" name="split" value="family" onchange="updateSplit()"> 按家庭均攤（5家）
+          </label>
+          <label class="split-opt">
+            <input type="radio" name="split" value="custom" onchange="updateSplit()"> 自選家庭
+          </label>
+        </div>
+      </div>
+    </div>
+    <div id="custom-picker" class="form-grid full hidden">
+      <div class="form-group">
+        <label>選擇分攤家庭（可複選）</label>
+        <div class="chip-group" id="family-chips"></div>
+      </div>
+    </div>
+    <div class="form-grid full">
+      <div class="form-group">
+        <label>備註（選填）</label>
+        <textarea id="f-note" placeholder="可記地點、說明等..."></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn-secondary" onclick="closeForm()">取消</button>
+      <button class="btn-primary" onclick="saveExpense()"><i class="ti ti-device-floppy"></i> 儲存</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <select id="filter-cat" onchange="renderExpenses()">
+      <option value="">所有類別</option>
+      <option value="🍜 餐飲">🍜 餐飲</option>
+      <option value="🏨 住宿">🏨 住宿</option>
+      <option value="🚌 交通">🚌 交通</option>
+      <option value="🎟 門票">🎟 門票</option>
+      <option value="🛍 購物">🛍 購物</option>
+      <option value="🏥 醫療">🏥 醫療</option>
+      <option value="📦 其他">📦 其他</option>
+    </select>
+    <select id="filter-sort" onchange="renderExpenses()">
+      <option value="newest">最新優先</option>
+      <option value="oldest">最舊優先</option>
+      <option value="highest">金額高到低</option>
+      <option value="lowest">金額低到高</option>
+    </select>
+  </div>
+
+  <div id="expense-list" class="expense-list"></div>
+</div>
+
+<!-- ── 各家費用 Tab ── -->
+<div id="tab-families" class="content hidden">
+  <div class="total-summary">
+    <div>
+      <div class="total-summary-label">旅程總支出</div>
+      <div class="total-summary-value" id="fs-total">¥0</div>
+    </div>
+    <div style="text-align:right">
+      <div class="total-summary-label">共 <span id="fs-count">0</span> 筆記錄</div>
+      <div style="font-size:12px;color:var(--green-dark);margin-top:2px" id="fs-date"></div>
+    </div>
+  </div>
+  <div class="family-cards" id="family-breakdown"></div>
+</div>
+
+<!-- ── 設定 Tab ── -->
+<div id="tab-settings" class="content hidden">
+  <div class="settings-section">
+    <div class="settings-section-title">家庭名稱與人數</div>
+    <div class="settings-card" id="family-settings"></div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-section-title">旅程資訊</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div><div class="settings-row-label">旅遊總人數</div><div class="settings-row-sub">用於每人均攤計算</div></div>
+        <input type="number" id="s-people" value="11" min="1" max="99" onchange="saveSettings()">
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">出發日期</div>
+        <input type="date" id="s-start" onchange="saveSettings()">
+      </div>
+      <div class="settings-row">
+        <div class="settings-row-label">返回日期</div>
+        <input type="date" id="s-end" onchange="saveSettings()">
+      </div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-section-title">資料管理</div>
+    <div class="settings-card">
+      <div class="settings-row">
+        <div><div class="settings-row-label">匯出所有記錄</div><div class="settings-row-sub">以 CSV 格式下載，可用 Excel 開啟</div></div>
+        <button class="export-btn" onclick="exportCSV()"><i class="ti ti-download"></i> 匯出</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label" style="color:#A32D2D">清除所有支出記錄</div><div class="settings-row-sub">此操作無法復原</div></div>
+        <button class="btn-danger" onclick="clearAll()"><i class="ti ti-trash"></i> 清除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COLORS = ['#1D9E75','#378ADD','#D85A30','#BA7517','#993556'];
+const AV_BG  = ['#E1F5EE','#E6F1FB','#FAECE7','#FAEEDA','#FBEAF0'];
+const AV_TX  = ['#0F6E56','#185FA5','#993C1D','#854F0B','#993556'];
+const CAT_BG = {'🍜':'#E1F5EE','🏨':'#E6F1FB','🚌':'#FAEEDA','🎟':'#FBEAF0','🛍':'#FAECE7','🏥':'#FCEBEB','📦':'#F1EFE8'};
+
+let state = {
+  families: [
+    {name:'A家', members:2},
+    {name:'B家', members:2},
+    {name:'C家', members:2},
+    {name:'D家', members:3},
+    {name:'E家', members:2},
+  ],
+  expenses: [],
+  totalPeople: 11,
+  startDate: '',
+  endDate: ''
+};
+
+/* ── Storage ── */
+function load() {
+  try {
+    const s = localStorage.getItem('qinghai_v2');
+    if (s) state = JSON.parse(s);
+  } catch(e) {}
+  applyState();
+}
+
+function save() {
+  try { localStorage.setItem('qinghai_v2', JSON.stringify(state)); } catch(e) {}
+}
+
+function applyState() {
+  document.getElementById('s-people').value = state.totalPeople;
+  document.getElementById('s-start').value = state.startDate || '';
+  document.getElementById('s-end').value = state.endDate || '';
+  updateHeaderSub();
+  renderFamilySettings();
+  renderFamilyChips();
+  renderAll();
+}
+
+/* ── Tabs ── */
+function switchTab(t) {
+  ['expenses','families','settings'].forEach(id => {
+    document.getElementById('tab-'+id).classList.toggle('hidden', id !== t);
+  });
+  document.querySelectorAll('.tab').forEach((b,i) => {
+    b.classList.toggle('active', ['expenses','families','settings'][i] === t);
+  });
+  if (t === 'families') renderFamilyBreakdown();
+}
+
+/* ── Form ── */
+let formOpen = false;
+function openForm() {
+  formOpen = true;
+  document.getElementById('expense-form').classList.remove('hidden');
+  document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('f-name').focus();
+  document.querySelector('input[name="split"][value="all"]').checked = true;
+  updateSplit();
+  document.querySelectorAll('#family-chips .chip').forEach(c => c.classList.remove('selected'));
+}
+function closeForm() {
+  formOpen = false;
+  document.getElementById('expense-form').classList.add('hidden');
+  ['f-name','f-amount','f-note'].forEach(id => document.getElementById(id).value = '');
+}
+function updateSplit() {
+  const v = document.querySelector('input[name="split"]:checked').value;
+  document.getElementById('custom-picker').classList.toggle('hidden', v !== 'custom');
+}
+
+/* ── Save expense ── */
+function saveExpense() {
+  const name = document.getElementById('f-name').value.trim();
+  const amount = parseFloat(document.getElementById('f-amount').value) || 0;
+  if (!name) { showToast('請輸入項目名稱'); return; }
+  if (amount <= 0) { showToast('請輸入有效金額'); return; }
+
+  const split = document.querySelector('input[name="split"]:checked').value;
+  let families = [];
+  if (split === 'all' || split === 'family') {
+    families = state.families.map((_, i) => i);
+  } else {
+    families = [...document.querySelectorAll('#family-chips .chip.selected')].map(el => parseInt(el.dataset.idx));
+    if (!families.length) { showToast('請選擇至少一個家庭'); return; }
+  }
+
+  state.expenses.push({
+    id: Date.now(),
+    name, amount,
+    cat: document.getElementById('f-cat').value,
+    date: document.getElementById('f-date').value,
+    note: document.getElementById('f-note').value.trim(),
+    split, families
+  });
+  save();
+  closeForm();
+  renderAll();
+  showToast('已記錄：' + name);
+}
+
+/* ── Delete ── */
+function deleteExpense(id) {
+  if (!confirm('確定刪除此筆支出？')) return;
+  state.expenses = state.expenses.filter(e => e.id !== id);
+  save();
+  renderAll();
+  showToast('已刪除');
+}
+
+/* ── Render all ── */
+function renderAll() {
+  const total = state.expenses.reduce((s,e) => s+e.amount, 0);
+  document.getElementById('m-total').textContent = '¥' + fmt(total);
+  document.getElementById('m-count').textContent = state.expenses.length;
+  document.getElementById('m-perperson').textContent = state.totalPeople > 0 ? '¥' + fmt(total / state.totalPeople) : '¥0';
+  const famTotal = calcFamilyTotals();
+  const avgFam = famTotal.reduce((s,v)=>s+v,0) / (state.families.length || 1);
+  document.getElementById('m-perfamily').textContent = '¥' + fmt(avgFam);
+  renderExpenses();
+  updateHeaderSub();
+}
+
+function fmt(n) { return Math.round(n).toLocaleString('zh-TW'); }
+
+function renderExpenses() {
+  const el = document.getElementById('expense-list');
+  const catF = document.getElementById('filter-cat').value;
+  const sort = document.getElementById('filter-sort').value;
+
+  let list = [...state.expenses];
+  if (catF) list = list.filter(e => e.cat === catF);
+  if (sort === 'newest') list.sort((a,b) => b.id - a.id);
+  else if (sort === 'oldest') list.sort((a,b) => a.id - b.id);
+  else if (sort === 'highest') list.sort((a,b) => b.amount - a.amount);
+  else list.sort((a,b) => a.amount - b.amount);
+
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state">
+      <i class="ti ti-receipt-off"></i>
+      ${state.expenses.length ? '沒有符合篩選條件的記錄' : '尚無支出記錄<br><span style="font-size:13px">點擊上方「新增一筆支出」開始記帳</span>'}
+    </div>`;
+    return;
+  }
+
+  el.innerHTML = list.map(e => {
+    const perFam = Math.round(e.amount / e.families.length);
+    const famNames = e.families.map(i => state.families[i]?.name || `家庭${i+1}`).join('、');
+    const icon = e.cat.split(' ')[0];
+    const catBg = CAT_BG[icon] || '#F1EFE8';
+    const splitLabel = e.split === 'all' ? '全體11人均攤' : e.split === 'family' ? '5家均攤' : famNames;
+    return `<div class="expense-item">
+      <div class="exp-icon" style="background:${catBg}">${icon}</div>
+      <div class="exp-main">
+        <div class="exp-title">${e.name}</div>
+        <div class="exp-meta">${e.date || ''}${e.note ? ' · ' + e.note : ''}</div>
+        <div class="exp-tags">
+          <span class="exp-tag">${e.cat.split(' ')[1]}</span>
+          <span class="exp-tag" style="background:#E6F1FB;color:#185FA5">${splitLabel}</span>
+        </div>
+        <div class="exp-split">每家分攤 ¥${fmt(perFam)}</div>
+      </div>
+      <div class="exp-right">
+        <div class="exp-amount">¥${fmt(e.amount)}</div>
+        <button class="exp-del" onclick="deleteExpense(${e.id})"><i class="ti ti-trash"></i> 刪除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ── Family breakdown ── */
+function calcFamilyTotals() {
+  const totals = state.families.map(() => 0);
+  state.expenses.forEach(e => {
+    const share = e.amount / e.families.length;
+    e.families.forEach(fi => { if (fi < totals.length) totals[fi] += share; });
+  });
+  return totals;
+}
+
+function renderFamilyBreakdown() {
+  const totals = calcFamilyTotals();
+  const grand = totals.reduce((s,v) => s+v, 0);
+  const max = Math.max(...totals, 1);
+
+  document.getElementById('fs-total').textContent = '¥' + fmt(grand);
+  document.getElementById('fs-count').textContent = state.expenses.length;
+  if (state.startDate && state.endDate) {
+    document.getElementById('fs-date').textContent = state.startDate + ' ~ ' + state.endDate;
+  }
+
+  const el = document.getElementById('family-breakdown');
+  el.innerHTML = state.families.map((f, i) => {
+    // build detail rows for this family
+    const details = state.expenses
+      .filter(e => e.families.includes(i))
+      .map(e => `<div class="family-detail-row"><span>${e.name}</span><span>¥${fmt(e.amount / e.families.length)}</span></div>`)
+      .join('');
+
+    return `<div class="family-card">
+      <div class="family-header">
+        <div class="family-name-row">
+          <div class="family-avatar" style="background:${AV_BG[i%5]};color:${AV_TX[i%5]}">${f.name.slice(0,1)}</div>
+          <div>
+            <div class="family-label">${f.name}</div>
+            <div class="family-members">${f.members} 人</div>
+          </div>
+        </div>
+        <div class="family-amount" style="color:${COLORS[i%5]}">¥${fmt(totals[i])}</div>
+      </div>
+      <div class="family-bar-wrap">
+        <div class="family-bar-fill" style="width:${Math.round(totals[i]/max*100)}%;background:${COLORS[i%5]}"></div>
+      </div>
+      <div class="family-info">
+        <span>佔總費用 ${grand > 0 ? Math.round(totals[i]/grand*100) : 0}%</span>
+        <span>每人約 ¥${f.members > 0 ? fmt(totals[i]/f.members) : 0}</span>
+      </div>
+      ${details ? `<div class="family-detail">${details}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+/* ── Family settings ── */
+function renderFamilySettings() {
+  const el = document.getElementById('family-settings');
+  el.innerHTML = state.families.map((f,i) => `
+    <div class="family-edit-row">
+      <div class="family-avatar" style="width:30px;height:30px;min-width:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:${AV_BG[i%5]};color:${AV_TX[i%5]}">${f.name.slice(0,1)}</div>
+      <input class="family-edit-input" value="${f.name}" placeholder="家庭名稱" onchange="updateFamilyName(${i}, this.value)">
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <span style="font-size:12px;color:var(--text2)">人數</span>
+        <input type="number" class="member-count-input" value="${f.members}" min="1" max="20" onchange="updateFamilyMembers(${i}, this.value)">
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderFamilyChips() {
+  const el = document.getElementById('family-chips');
+  el.innerHTML = state.families.map((f,i) =>
+    `<span class="chip" data-idx="${i}" onclick="this.classList.toggle('selected')">${f.name}</span>`
+  ).join('');
+}
+
+function updateFamilyName(i, val) {
+  state.families[i].name = val || `家庭${i+1}`;
+  save();
+  renderFamilyChips();
+  renderAll();
+}
+
+function updateFamilyMembers(i, val) {
+  state.families[i].members = parseInt(val) || 1;
+  save();
+  renderAll();
+}
+
+/* ── Settings ── */
+function saveSettings() {
+  state.totalPeople = parseInt(document.getElementById('s-people').value) || 11;
+  state.startDate = document.getElementById('s-start').value;
+  state.endDate = document.getElementById('s-end').value;
+  save();
+  updateHeaderSub();
+  renderAll();
+}
+
+function updateHeaderSub() {
+  const total = state.totalPeople;
+  document.getElementById('header-sub').textContent = `${total}人 · ${state.families.length}個家庭`;
+  if (state.startDate) {
+    const d = state.startDate.replace(/-/g, '/');
+    document.getElementById('header-date').textContent = d + (state.endDate ? ' ~ ' + state.endDate.replace(/-/g,'/') : '');
+  }
+}
+
+/* ── Export CSV ── */
+function exportCSV() {
+  if (!state.expenses.length) { showToast('尚無記錄可匯出'); return; }
+  const headers = ['日期','項目名稱','類別','金額(¥)','分攤方式','分攤家庭','備註'];
+  const rows = state.expenses.map(e => [
+    e.date || '',
+    e.name,
+    e.cat,
+    e.amount,
+    e.split === 'all' ? '全體均攤' : e.split === 'family' ? '家庭均攤' : '自選',
+    e.families.map(i => state.families[i]?.name || `家庭${i+1}`).join('/'),
+    e.note || ''
+  ]);
+
+  // Add family summary
+  const totals = calcFamilyTotals();
+  rows.push([]);
+  rows.push(['=== 各家費用彙總 ===']);
+  state.families.forEach((f,i) => {
+    rows.push([f.name, '', '', Math.round(totals[i]), '', '', `${f.members}人，每人約¥${Math.round(totals[i]/f.members)}`]);
+  });
+
+  const csv = '\uFEFF' + [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '青甘大環線記帳' + (state.startDate ? '_' + state.startDate : '') + '.csv';
+  a.click();
+  showToast('已匯出 CSV 檔案');
+}
+
+/* ── Clear ── */
+function clearAll() {
+  if (!confirm('確定清除所有支出記錄？此操作無法復原。')) return;
+  state.expenses = [];
+  save();
+  renderAll();
+  showToast('已清除所有記錄');
+}
+
+/* ── Toast ── */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+load();
+</script>
+</body>
+</html>
